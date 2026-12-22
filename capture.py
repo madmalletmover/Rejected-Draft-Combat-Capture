@@ -133,7 +133,7 @@ def effect(sub):
     return EFFECTS.get(k) or re.sub(r"([a-z])([A-Z])", r"\1 \2", sub)
 
 def describe(e, enemy):
-    """The same wording the game's log window shows, joined the way a copy and paste joins it."""
+    """The game's log wording, with " | " between the parts it runs together. The simulator removes the bars on import."""
     src = {"p": "You", "e": enemy}.get(e.get("s"), "System")
     tgt = "You" if e.get("tgt") == "p" else enemy
     typ, sub, c, v = e["type"], e.get("sub"), e.get("calculation"), amount(e.get("v"))
@@ -150,7 +150,7 @@ def describe(e, enemy):
         elif e.get("pv") is not None and e.get("nv") is not None: text = f"{eff}: {amount(e['pv'])} \u2192 {amount(e['nv'])} on {tgt}."
         else: text = f"{eff}: {v} stacks on {tgt}."
         op = {"apply": "Applied", "remove": "Removed", "consume": "Consumed", "grow": "Grew", "convert": "Converted"}.get(e.get("operation"))
-        if op: text += op
+        if op: text += " | " + op
     elif typ == "neg":
         if sub in ("Paralysis", "Hinder", "BananaPeel"): text = f"{src} could not attack due to {eff}."
         elif sub == "Leap": text = f"{src} blocked {v} stacks of {effect(e.get('cause'))} with Leap."
@@ -167,16 +167,16 @@ def describe(e, enemy):
     if c and not variance:
         before, after = c.get("before"), c.get("after")
         if before is not None:
-            text += amount(before) + (f" \u00d7 {amount(c['factor'])}" if c.get("factor") is not None else "") + f" \u2192 {amount(after)}"
-        elif after is not None: text += f"Value: {amount(after)}"
-        if c.get("chance") is not None: text += f"Chance: {amount(c['chance'])}%"
-        if c.get("roll") is not None: text += f"Roll: {amount(c['roll'])}%"
-        if c.get("factor") is not None and before is None: text += f"\u00d7 {amount(c['factor'])}"
-        if c.get("amount") is not None: text += f"Amount: {amount(c['amount'])}"
-        if c.get("outcome"): text += str(c["outcome"]).capitalize()
-    if reduced: text += f"(-{v})"
-    if e.get("cause") and typ != "neg" and sub != "EncounterEnd": text += f"via {effect(e['cause'])}"
-    if e.get("crit"): text += "Critical"
+            text += " | " + amount(before) + (f" \u00d7 {amount(c['factor'])}" if c.get("factor") is not None else "") + f" \u2192 {amount(after)}"
+        elif after is not None: text += f" | Value: {amount(after)}"
+        if c.get("chance") is not None: text += f" | Chance: {amount(c['chance'])}%"
+        if c.get("roll") is not None: text += f" | Roll: {amount(c['roll'])}%"
+        if c.get("factor") is not None and before is None: text += f" | \u00d7 {amount(c['factor'])}"
+        if c.get("amount") is not None: text += f" | Amount: {amount(c['amount'])}"
+        if c.get("outcome"): text += " | " + str(c["outcome"]).capitalize()
+    if reduced: text += f" | (-{v})"
+    if e.get("cause") and typ != "neg" and sub != "EncounterEnd": text += f" | via {effect(e['cause'])}"
+    if e.get("crit"): text += " | Critical"
     return src, text
 
 def write(path, fight):
